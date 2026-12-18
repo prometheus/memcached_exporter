@@ -38,7 +38,6 @@ func TestHandler(t *testing.T) {
 		s := New(1*time.Second, promslog.NewNopLogger(), nil, true)
 
 		req, err := http.NewRequest("GET", fmt.Sprintf("/?target=%s", addr), nil)
-
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -66,7 +65,6 @@ func TestHandler(t *testing.T) {
 		s := New(1*time.Second, promslog.NewNopLogger(), nil, true)
 
 		req, err := http.NewRequest("GET", "/", nil)
-
 		if err != nil {
 			t.Fatal(err)
 		}
