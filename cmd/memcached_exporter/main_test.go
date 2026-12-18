@@ -215,6 +215,7 @@ func TestAcceptanceSingleInstance(t *testing.T) {
 
 	cancel()
 
+	//nolint:errcheck // Drain the error channel.
 	<-errc
 }
 
@@ -353,5 +354,6 @@ func TestAcceptanceScrapper(t *testing.T) {
 
 	cancel()
 
+	//nolint:errcheck // Drain the error channel.
 	<-errc
 }

@@ -33,7 +33,7 @@ func TestParseStatsSettings(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		t.Parallel()
 
-		var statsSettings = map[net.Addr]map[string]string{
+		statsSettings := map[net.Addr]map[string]string{
 			addr: {
 				"maxconns":              "10",
 				"lru_crawler":           "yes",
@@ -56,7 +56,7 @@ func TestParseStatsSettings(t *testing.T) {
 
 	t.Run("Failure", func(t *testing.T) {
 		t.Parallel()
-		var statsSettings = map[net.Addr]map[string]string{
+		statsSettings := map[net.Addr]map[string]string{
 			addr: {
 				"maxconns":              "10",
 				"lru_crawler":           "yes",
