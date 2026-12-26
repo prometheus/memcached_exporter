@@ -1002,19 +1002,19 @@ func (e *Exporter) parseStats(ch chan<- prometheus.Metric, stats map[net.Addr]me
 		"store_too_large":   e.itemStoreTooLarge,
 		"store_no_memory":   e.itemStoreNoMemory,
 		"tailrepairs":       e.itemsTailrepairs,
-		"mem_requested":     e.slabsMemRequested,
 		"moves_to_cold":     e.itemsMovesToCold,
 		"moves_to_warm":     e.itemsMovesToWarm,
 		"moves_within_lru":  e.itemsMovesWithinLru,
 	}
 
 	itemsGaugeMetrics := map[string]*prometheus.Desc{
-		"number_hot":  e.itemsHot,
-		"number_warm": e.itemsWarm,
-		"number_cold": e.itemsCold,
-		"number_temp": e.itemsTemporary,
-		"age_hot":     e.itemsAgeOldestHot,
-		"age_warm":    e.itemsAgeOldestWarm,
+		"number_hot":    e.itemsHot,
+		"number_warm":   e.itemsWarm,
+		"number_cold":   e.itemsCold,
+		"number_temp":   e.itemsTemporary,
+		"age_hot":       e.itemsAgeOldestHot,
+		"age_warm":      e.itemsAgeOldestWarm,
+		"mem_requested": e.slabsMemRequested,
 	}
 
 	var parseError error
@@ -1074,7 +1074,7 @@ func (e *Exporter) parseStats(ch chan<- prometheus.Metric, stats map[net.Addr]me
 				e.parseAndNewMetric(ch, e.extstoreBytesEvicted, prometheus.CounterValue, s, "extstore_bytes_evicted"),
 				e.parseAndNewMetric(ch, e.extstoreBytesWritten, prometheus.CounterValue, s, "extstore_bytes_written"),
 				e.parseAndNewMetric(ch, e.extstoreBytesRead, prometheus.CounterValue, s, "extstore_bytes_read"),
-				e.parseAndNewMetric(ch, e.extstoreBytesUsed, prometheus.CounterValue, s, "extstore_bytes_used"),
+				e.parseAndNewMetric(ch, e.extstoreBytesUsed, prometheus.GaugeValue, s, "extstore_bytes_used"),
 				e.parseAndNewMetric(ch, e.extstoreBytesFragmented, prometheus.GaugeValue, s, "extstore_bytes_fragmented"),
 				e.parseAndNewMetric(ch, e.extstoreBytesLimit, prometheus.GaugeValue, s, "extstore_limit_maxbytes"),
 				e.parseAndNewMetric(ch, e.extstoreIOQueueDepth, prometheus.GaugeValue, s, "extstore_io_queue"),
