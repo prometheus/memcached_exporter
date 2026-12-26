@@ -21,6 +21,7 @@ import (
 
 	"github.com/grobie/gomemcache/memcache"
 	"github.com/prometheus/client_golang/prometheus"
+	dto "github.com/prometheus/client_model/go"
 	"github.com/prometheus/common/promslog"
 )
 
@@ -235,5 +236,62 @@ func TestParseStatsGlobalCounters(t *testing.T) {
 		if !has(with, name) {
 			t.Errorf("expected %s to be exported with extstore", name)
 		}
+	}
+}
+
+func TestParseStatsCurrentValuesAreGauges(t *testing.T) {
+	addr, err := net.ResolveIPAddr("ip4", "127.0.0.1")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stats := map[net.Addr]memcache.Stats{
+		addr: {
+			Stats: map[string]string{
+				"version":                 "1.6.0",
+				"cmd_set":                 "0",
+				"cas_misses":              "0",
+				"cas_hits":                "0",
+				"cas_badval":              "0",
+				"extstore_limit_maxbytes": "1024",
+				"extstore_bytes_used":     "512",
+			},
+			// Since memcached 1.5.17 mem_requested is part of "stats items" instead of "stats slabs".
+			Items: map[int]map[string]string{
+				1: {"mem_requested": "68"},
+			},
+		},
+	}
+
+	e := New("", 100*time.Millisecond, promslog.NewNopLogger(), nil, true)
+	ch := make(chan prometheus.Metric, 100)
+	if err := e.parseStats(ch, stats); err != nil {
+		t.Fatalf("parseStats returned an error: %v", err)
+	}
+	close(ch)
+
+	want := map[*prometheus.Desc]float64{
+		e.slabsMemRequested: 68,
+		e.extstoreBytesUsed: 512,
+	}
+	for m := range ch {
+		value, ok := want[m.Desc()]
+		if !ok {
+			continue
+		}
+		delete(want, m.Desc())
+
+		var pb dto.Metric
+		if err := m.Write(&pb); err != nil {
+			t.Fatal(err)
+		}
+		if pb.GetGauge() == nil {
+			t.Errorf("expected a gauge, got %v for %s", &pb, m.Desc())
+		} else if got := pb.GetGauge().GetValue(); got != value {
+			t.Errorf("expected %v, got %v for %s", value, got, m.Desc())
+		}
+	}
+	for desc := range want {
+		t.Errorf("not exported: %s", desc)
 	}
 }

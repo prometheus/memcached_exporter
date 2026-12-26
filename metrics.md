@@ -142,7 +142,7 @@ The exporter collects a number of statistics from the server:
 # HELP memcached_slab_lru_hits_total Number of get_hits to the LRU.
 # TYPE memcached_slab_lru_hits_total counter
 # HELP memcached_slab_mem_requested_bytes Number of bytes of memory actual items take up within a slab.
-# TYPE memcached_slab_mem_requested_bytes counter
+# TYPE memcached_slab_mem_requested_bytes gauge
 # HELP memcached_slab_warm_age_seconds Age of the oldest item in HOT LRU.
 # TYPE memcached_slab_warm_age_seconds gauge
 # HELP memcached_slab_warm_items Number of items presently stored in the WARM LRU.
